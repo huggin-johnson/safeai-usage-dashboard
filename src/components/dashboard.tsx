@@ -143,12 +143,12 @@ export function Dashboard({ snapshot }: { snapshot: Snapshot }) {
             <p>{interval(review.current)} <span aria-hidden="true">·</span> {weekDays} {weekDays === 1 ? "day" : "days"}</p></div>
           <dl className="signal-strip">
             <div><dt>Request error rate</dt><dd className="measure">{percent(review.currentRate)}</dd>
-              <dd className="signal-change"><Delta value={review.rateChange} unit="pp" /> <span>{service !== "all" && review.rateChange !== null ? "Matched days · " : ""}{comparison}</span></dd></div>
+              <dd className="signal-change"><Delta value={review.rateChange} unit="pp" /> <span>{review.rateChange !== null ? "Matched days · " : ""}{comparison}</span></dd></div>
             <div><dt>{service === "all" ? "Highest typical daily p95" : "Typical daily p95"}</dt><dd className="measure">{milliseconds(review.latencyLeader?.latency ?? null)}</dd>
               <dd className="signal-change">{service === "all" && review.latencyLeader && <span className="metric-service">{review.latencyLeader.name}</span>}
                 <Delta value={review.latencyChange} unit="ms" /> <span>{comparison}</span></dd></div>
             <div><dt>Cost per 1,000 requests</dt><dd className="measure">{dollars(review.currentCost)}</dd>
-              <dd className="signal-change"><Delta value={review.costChange} unit="usd" /> <span>{comparison}</span></dd></div>
+              <dd className="signal-change"><Delta value={review.costChange} unit="usd" /> <span>{review.costChange !== null ? "Matched days · " : ""}{comparison}</span></dd></div>
           </dl>
         </section>
 
@@ -196,7 +196,7 @@ export function Dashboard({ snapshot }: { snapshot: Snapshot }) {
         <details className="data-notes">
           <summary>Data coverage and methods <span>{review.observed}/{review.expected} observations in the latest window</span></summary>
           <div className="notes-content">
-            <p>Error rate is weighted by request volume. Typical daily p95 is the median of reported daily values for a service. Unit cost uses observations with both cost and traffic. Service changes compare the same weekdays.</p>
+            <p>Error rate is weighted by request volume. Typical daily p95 is the median of reported daily values for a service. Unit cost uses observations with both cost and traffic. Error-rate and unit-cost changes compare matching service-days with usable measurements.</p>
             <ul>{snapshot.issues.map((issue, index) => <li key={index}>
               {issue.date && dayLabel(issue.date)} · {issue.service ?? "Unknown service"} · {issueLabels[issue.kind]}
             </li>)}</ul>

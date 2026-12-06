@@ -39,7 +39,17 @@ test("opens on Search and supports keyboard filtering, coverage and date recover
   await page.getByRole("button", { name: "Reset dates" }).click();
   await expect(page.getByLabel("From", { exact: true })).toHaveValue("2026-10-01");
 
-  await page.getByRole("combobox", { name: "Service", exact: true }).selectOption("all");
+  const serviceFilter = page.getByRole("combobox", { name: "Service", exact: true });
+  await serviceFilter.selectOption("media-resize");
+  const missingLatency = page.getByRole("table", { name: "Daily usage for media-resize" })
+    .getByRole("row", { name: /^Oct 5 / }).getByRole("cell", { name: "Unavailable", exact: true });
+  await expect(missingLatency).toBeVisible();
+  await serviceFilter.selectOption("search");
+  const missingCost = page.getByRole("table", { name: "Daily usage for search" })
+    .getByRole("row", { name: /^Oct 9 / }).getByRole("cell", { name: "Unavailable", exact: true });
+  await expect(missingCost).toBeVisible();
+
+  await serviceFilter.selectOption("all");
   await page.getByRole("searchbox", { name: "Search services" }).fill("no-such-service");
   await expect(page.getByText("No services match your search.")).toBeVisible();
   await page.getByRole("button", { name: "Clear search" }).click();
@@ -77,6 +87,28 @@ test("fits a narrow viewport, respects reduced motion and passes automated acces
   await page.getByRole("button", { name: "Reset dates" }).click();
   const largerText = await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  for (const width of [601, 801, 900]) {
+    await page.setViewportSize({ width, height: 900 });
+    const ticks = await page.locator(".chart-dates time:visible").evaluateAll((labels) =>
+      labels.map((label) => {
+        const { left, right } = label.getBoundingClientRect();
+        return { left, right };
+      }),
+    );
+    expect(ticks.length).toBeGreaterThan(1);
+    for (const [index, tick] of ticks.slice(1).entries()) {
+      expect(tick.left, "Date labels at " + width + " px").toBeGreaterThanOrEqual(ticks[index].right);
+    }
+  }
+  await page.setViewportSize({ width: 320, height: 900 });
+  await start.fill("2026-10-29");
+  await apply.click();
+  const twoDayTicks = page.locator(".chart-dates time");
+  await expect(twoDayTicks).toHaveText(["Oct 29", "Oct 30"]);
+  const firstTick = await twoDayTicks.first().boundingBox();
+  const lastTick = await twoDayTicks.last().boundingBox();
+  if (!firstTick || !lastTick) throw new Error("Expected both dates to be visible.");
+  expect(lastTick.y).toBeGreaterThanOrEqual(firstTick.y + firstTick.height);
   await largerText.evaluate((style) => { style.parentNode?.removeChild(style); });
 
   await page.setViewportSize({ width: 1440, height: 1000 });

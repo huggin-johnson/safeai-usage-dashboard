@@ -7,6 +7,14 @@ import type { DateRange, Service, UsageRow } from "../lib/usage";
 const plotWidth = 800;
 const plotHeight = 200;
 
+function MeasurementCell({ value, format }: { value: number | null; format: (value: number) => string }) {
+  return (
+    <td>
+      {value === null ? <><span aria-hidden="true">—</span><span className="sr-only">Unavailable</span></> : format(value)}
+    </td>
+  );
+}
+
 export function Trend({ rows, range, week, service }: {
   rows: UsageRow[];
   range: DateRange;
@@ -86,7 +94,13 @@ export function Trend({ rows, range, week, service }: {
               {days.map(({ date, row, rate }) => (
                 <tr key={date}>
                   <th scope="row"><time dateTime={date}>{dayLabel(date)}</time></th>
-                  {row ? <><td>{number(row.requests)}</td><td>{number(row.errors)}</td><td>{percent(rate)}</td><td>{milliseconds(row.p95Ms)}</td><td>{dollars(row.costUsd)}</td></>
+                  {row ? <>
+                    <td>{number(row.requests)}</td>
+                    <td>{number(row.errors)}</td>
+                    <MeasurementCell value={rate} format={percent} />
+                    <MeasurementCell value={row.p95Ms} format={milliseconds} />
+                    <MeasurementCell value={row.costUsd} format={dollars} />
+                  </>
                     : <td colSpan={5}>No observation</td>}
                 </tr>
               ))}

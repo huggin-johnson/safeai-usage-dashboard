@@ -42,6 +42,13 @@ test("uses consistent matched-week comparisons and withholds short-range deltas"
   assert.equal(gateway.rateChange, gateway.byService[0].change);
   assert.equal(gateway.rateChange?.toFixed(2), "0.01");
 
+  const fleet = getReview(snapshot, { from: "2026-10-01", to: "2026-10-19" }, "all");
+  assert.equal(fleet.observed, 55);
+  assert.equal(fleet.currentRate?.toFixed(2), "0.30");
+  assert.equal(fleet.currentCost?.toFixed(2), "0.39");
+  assert.ok(fleet.rateChange !== null && Math.abs(fleet.rateChange) < 0.005);
+  assert.ok(fleet.costChange !== null && Math.abs(fleet.costChange) < 0.005);
+
   const short = getReview(snapshot, { from: "2026-10-29", to: "2026-10-30" }, "search");
   assert.equal(short.investigation, null);
   assert.equal(short.rateChange, null);

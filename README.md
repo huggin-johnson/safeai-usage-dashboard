@@ -18,7 +18,7 @@ Open [the dashboard](http://localhost:3000). For development with fast refresh, 
 - Apply a date range or search the service comparison. Open **View daily values** to inspect the chart as a table. Select **web-gateway** to see the Oct 19 gap.
 - Open **Data coverage and methods** to see the issues found in the source.
 
-The three signals measure request-weighted error rate, the highest median of a service's reported daily p95 values, and cost per 1,000 requests with usable cost. The page uses the latest seven days in the selection, or the full selection when it is shorter. Week-over-week comparisons require two calendar weeks and sufficient coverage. Service error-rate changes use matched weekdays. The investigation ranks increases of at least 0.25 percentage points with five or more matched service days. The UI rounds each displayed value independently.
+The three signals measure request-weighted error rate, the highest median of a service's reported daily p95 values, and cost per 1,000 requests with usable cost. The page uses the latest seven days in the selection, or the full selection when it is shorter. Week-over-week comparisons require two calendar weeks and sufficient coverage. Error-rate and unit-cost deltas compare the same service-days with usable observations in both weeks. The current levels use all usable observations. The investigation ranks increases of at least 0.25 percentage points with five or more matched service days. The UI rounds each displayed value independently.
 
 ## API and source data
 
@@ -51,7 +51,7 @@ pnpm exec playwright install chromium
 pnpm test:browser
 ```
 
-The two data tests cover the actual fixture repairs and the matched-week Search signal. Three Playwright checks cover the keyboard workflow and filter recovery, reflow with increased text spacing and 200% text size, dark forced colors, reduced motion, automated axe scans at 320, 360 and 1440 pixels, and the API contract. The browser suite uses a production build. To use an installed Chrome binary, set `PLAYWRIGHT_CHANNEL=chrome`.
+The two data tests cover the actual fixture repairs and the matched-week Search signal. Three Playwright checks cover the keyboard workflow and filter recovery, reflow with increased text spacing, chart labels at 200% text size, dark forced colors, reduced motion, automated axe scans at 320, 360 and 1440 pixels, and the API contract. The browser suite uses a production build. To use an installed Chrome binary, set `PLAYWRIGHT_CHANNEL=chrome`.
 
 ## Built with Codex
 
@@ -69,4 +69,4 @@ Git history records the spec, implementation, verification and the pre-publicati
 
 ## One thing I’d change
 
-Validate stable service IDs against a registry at ingestion and give the feed owner a queue for ambiguous rows. The Oct 19 case shows the cost of relying on a service name when a record cannot be confidently attributed.
+I’d give each service a stable ID and check it when the data arrives. On October 19, one record had an ambiguous service name, so the dashboard showed a gap. Checking IDs earlier would help the data owner catch and correct that record before it affects the report.
