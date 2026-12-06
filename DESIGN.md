@@ -9,6 +9,6 @@ The service and date controls define the scope before any signal appears. The in
 
 ## States and motion
 
-Blue marks controls and the measured series. Rust signals deterioration, teal signals improvement, and the direction is also shown by the numeric sign. The latest window is shaded and labeled. A missing service day interrupts the series and is named in the daily values.
+Blue marks controls and the measured series. Rust signals deterioration, teal signals improvement, and the direction is also shown by the numeric sign. The latest window is shaded and labeled, with a dashed boundary when it follows earlier days. Forced-colors mode uses system colors for the series and boundary. A missing service day interrupts the series and is named in the daily values.
 
 The plot gently settles when the date range or focused service changes. Reduced motion removes the transition. Focusing a service returns keyboard focus to the visible scope control. The chart and both tables remain available at narrow widths, with horizontal scrolling contained to the table regions.

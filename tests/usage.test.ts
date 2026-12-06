@@ -30,13 +30,17 @@ test("keeps reliable measurements and exposes the five source repairs and the mi
   assert.equal(unitCost(search), unitCost(search.slice(0, 1)));
 });
 
-test("ranks Search by matched-week error-rate growth and withholds short-range deltas", () => {
+test("uses consistent matched-week comparisons and withholds short-range deltas", () => {
   const review = getReview(snapshot, snapshot.bounds, "all");
   assert.equal(review.investigation?.name, "search");
   assert.equal(review.investigation?.currentMatchedRate?.toFixed(2), "2.70");
   assert.equal(review.investigation?.previousMatchedRate?.toFixed(2), "0.84");
   assert.equal(review.investigation?.change?.toFixed(2), "1.85");
   assert.equal(review.latencyLeader?.name, "search");
+
+  const gateway = getReview(snapshot, { from: "2026-10-01", to: "2026-10-27" }, "web-gateway");
+  assert.equal(gateway.rateChange, gateway.byService[0].change);
+  assert.equal(gateway.rateChange?.toFixed(2), "0.01");
 
   const short = getReview(snapshot, { from: "2026-10-29", to: "2026-10-30" }, "search");
   assert.equal(short.investigation, null);

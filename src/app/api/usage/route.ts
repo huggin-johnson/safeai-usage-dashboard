@@ -5,6 +5,10 @@ import { isDate, isService, rowsIn } from "../../../lib/usage";
 
 export function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
+  const repeated = ["service", "from", "to"].find((key) => params.getAll(key).length > 1);
+  if (repeated) {
+    return Response.json({ error: "Provide one value for " + repeated + "." }, { status: 400 });
+  }
   const service = params.get("service") ?? "all";
   const from = params.get("from") ?? snapshot.bounds.from;
   const to = params.get("to") ?? snapshot.bounds.to;

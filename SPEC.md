@@ -8,7 +8,7 @@ An operations lead has ten minutes to decide what to investigate. On first load,
 
 - A Next.js App Router page at / and a JSON route at /api/usage, built with strict TypeScript, Tailwind CSS and pnpm. Node.js 24 is the supported runtime.
 - The original SafeAI JSON is the only runtime data source. One production run command from a clean checkout with Node and pnpm available installs locked dependencies and starts the app. No credentials or database are required.
-- The page server and route handler read one normalization pipeline. The browser receives the small normalized snapshot on first render and filters it locally. The API accepts optional service, from and to query parameters, with inclusive ISO dates and HTTP 400 for invalid selections.
+- The page server and route handler read one normalization pipeline. The browser receives the small normalized snapshot on first render and filters it locally. The API accepts optional service, from and to query parameters, with inclusive ISO dates and HTTP 400 for invalid or repeated filters.
 - Keep specs in Git. Publish a small sequence of reviewable commits headed by this spec. Review timing is a separate decision.
 
 ## Default workflow
@@ -28,7 +28,7 @@ An operations lead has ten minutes to decide what to investigate. On first load,
 
 Use equal-length calendar windows to control for weekday mix. A range shorter than seven days uses the days available and labels the actual length. Keep a metric unavailable when its denominator or samples are absent. A seven-day comparison requires both complete calendar windows in the selection and sufficient observations for the compared metric. Show coverage and omit unavailable comparisons. Daily p95 values cannot be combined into a cross-request p95 or used to infer an SLA breach.
 
-The investigation callout picks the service with the largest error-rate rise of at least 0.25 percentage points and at least five matched service days across the windows. Compare the same weekdays if a service is missing a day. Expose the exact observed rates, percentage-point change, and a linked service view. The threshold is a prioritization heuristic.
+The investigation callout picks the service with the largest error-rate rise of at least 0.25 percentage points and at least five matched service days across the windows. Use matched weekdays for both the focused service's error-rate change and the investigation. The current error-rate level uses all observed rows in its window. Expose the exact observed rates, percentage-point change, and a linked service view. The threshold is a prioritization heuristic.
 
 ## Data rules
 
@@ -49,7 +49,7 @@ Return normalized rows and a dataset-level list of issues from the API. Keep the
 - Running the documented command serves the dashboard and JSON API. Filtering by search returns the selected service and date range only. Unsupported services and invalid dates return HTTP 400 with an explanatory message.
 - The fixture yields 239 usable rows, eight services, two latency gaps, one rejected cost and one missing service-day. Duplicate traffic and the ambiguous record contribute nothing to results.
 - The latest Search error rate is about 2.70%, up from 0.84% over the previous seven days. The callout opens Search, service and date filters stay in sync, and October 19 for web-gateway is disclosed as missing.
-- A keyboard user can operate filters and inspect findings. The chart has a text description and daily data alternative. The page keeps a readable layout at 360 px and 1440 px, uses accessible color contrast, and respects reduced motion.
+- A keyboard user can operate filters and inspect findings. The chart has a text description and daily data alternative. The page keeps a readable layout from 320 px to 1440 px. Verify text spacing at narrow widths, non-text contrast, dark forced colors and reduced motion. Chart dates must align with their observations.
 - Run data tests, static checks and a production build. Exercise the first-screen workflow with Playwright, check the browser console, and report the accessibility checks performed.
 
 ## Scope

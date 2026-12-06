@@ -1,4 +1,3 @@
-
 # SafeAI service usage dashboard
 
 An operations lead has ten minutes to decide which service to investigate. The default view flags **Search**. Its request error rate rose from **0.84% to 2.70%** between Oct 17–23 and Oct 24–30, 2026. Focus the service to see the daily trend and the values behind it.
@@ -19,11 +18,11 @@ Open [the dashboard](http://localhost:3000). For development with fast refresh, 
 - Apply a date range or search the service comparison. Open **View daily values** to inspect the chart as a table. Select **web-gateway** to see the Oct 19 gap.
 - Open **Data coverage and methods** to see the issues found in the source.
 
-The three signals measure request-weighted error rate, the highest median of a service's reported daily p95 values, and spend per 1,000 requests with usable cost. The page uses the latest seven days in the selection, or the full selection when it is shorter. Week-over-week comparisons require two calendar weeks and sufficient coverage. The investigation ranks increases of at least 0.25 percentage points with five or more matched service days. The UI rounds each displayed value independently.
+The three signals measure request-weighted error rate, the highest median of a service's reported daily p95 values, and cost per 1,000 requests with usable cost. The page uses the latest seven days in the selection, or the full selection when it is shorter. Week-over-week comparisons require two calendar weeks and sufficient coverage. Service error-rate changes use matched weekdays. The investigation ranks increases of at least 0.25 percentage points with five or more matched service days. The UI rounds each displayed value independently.
 
 ## API and source data
 
-`GET /api/usage` returns the normalized observations and the dataset-wide issue list. Pass `service`, `from` and `to` to filter observations. Dates are inclusive, in `YYYY-MM-DD` format. Invalid values return HTTP 400.
+`GET /api/usage` returns the normalized observations and the dataset-wide issue list. Pass `service`, `from` and `to` to filter observations. Dates are inclusive, in `YYYY-MM-DD` format. Invalid values and repeated filters return HTTP 400.
 
 ```sh
 curl "http://localhost:3000/api/usage?service=search&from=2026-10-24&to=2026-10-30"
@@ -41,7 +40,7 @@ The file contains 241 input rows for eight services over October 1–30, 2026. T
 
 ## Code and verification
 
-The page and API import the same normalized snapshot from `src/lib/snapshot.ts`. The page sends this small snapshot with its initial render so filters can respond locally. Metric rules live in `src/lib/review.ts`. The chart's daily values and the chart itself read from the same observations.
+The page and API import the same normalized snapshot from `src/lib/snapshot.ts`. The page sends this small snapshot with its initial render so filters can respond locally. The feed has one region per service. The normalized record key is the service and UTC calendar date. Metric rules live in `src/lib/review.ts`. The chart's daily values and the chart itself read from the same observations.
 
 ```sh
 pnpm test
@@ -52,7 +51,7 @@ pnpm exec playwright install chromium
 pnpm test:browser
 ```
 
-The two data tests cover the actual fixture repairs and the matched-week Search signal. Three Playwright checks cover the keyboard workflow and filter recovery, reduced motion and automated axe scans at 360 and 1440 pixels, and the API contract. The browser suite uses a production build. To use an installed Chrome binary, set `PLAYWRIGHT_CHANNEL=chrome`.
+The two data tests cover the actual fixture repairs and the matched-week Search signal. Three Playwright checks cover the keyboard workflow and filter recovery, reflow with increased text spacing and 200% text size, dark forced colors, reduced motion, automated axe scans at 320, 360 and 1440 pixels, and the API contract. The browser suite uses a production build. To use an installed Chrome binary, set `PLAYWRIGHT_CHANNEL=chrome`.
 
 ## Built with Codex
 
@@ -66,7 +65,7 @@ This project used a spec-first, AI-assisted workflow. The source data audit and 
 | [Caveman](https://github.com/JuliusBrussee/caveman/tree/c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4/skills/caveman) | Kept Codex chat and progress updates concise. |
 | Codex skill-installer and Karpathy guidelines | Installed pinned project-local skill sources and used the acceptance criteria to scope edits and checks. |
 
-The three commits cover the spec, the implementation, and verification with documentation. The linked skill sources are pinned for review. The local skill installs are development tools. The dashboard and its tests run from the lockfile.
+Git history records the spec, implementation, verification and the pre-publication hardening review. The linked skill sources are pinned for review. The local skill installs are development tools. The dashboard and its tests run from the lockfile.
 
 ## One thing I’d change
 

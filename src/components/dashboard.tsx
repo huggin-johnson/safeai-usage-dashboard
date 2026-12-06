@@ -54,7 +54,7 @@ export function Dashboard({ snapshot }: { snapshot: Snapshot }) {
     event.preventDefault();
     if (!isDate(draft.from) || !isDate(draft.to) || draft.from > draft.to
       || draft.from < snapshot.bounds.from || draft.to > snapshot.bounds.to) {
-      setDateError("Choose an ordered range within " + interval(snapshot.bounds) + ".");
+      setDateError("Enter a start and end date within " + interval(snapshot.bounds) + ". The start must be on or before the end.");
       return;
     }
     setRange(draft);
@@ -80,7 +80,7 @@ export function Dashboard({ snapshot }: { snapshot: Snapshot }) {
       <header className="topbar">
         <div className="frame topbar-inner">
           <div className="wordmark"><span className="mark" aria-hidden="true"><i /><i /><i /></span>Operations review</div>
-          <a className="api-link" href="/api/usage">Usage API <Arrow diagonal /></a>
+          <a className="api-link" href="/api/usage">Usage API <Arrow /></a>
         </div>
       </header>
 
@@ -143,11 +143,11 @@ export function Dashboard({ snapshot }: { snapshot: Snapshot }) {
             <p>{interval(review.current)} <span aria-hidden="true">·</span> {weekDays} {weekDays === 1 ? "day" : "days"}</p></div>
           <dl className="signal-strip">
             <div><dt>Request error rate</dt><dd className="measure">{percent(review.currentRate)}</dd>
-              <dd className="signal-change"><Delta value={review.rateChange} unit="pp" /> <span>{comparison}</span></dd></div>
+              <dd className="signal-change"><Delta value={review.rateChange} unit="pp" /> <span>{service !== "all" && review.rateChange !== null ? "Matched days · " : ""}{comparison}</span></dd></div>
             <div><dt>{service === "all" ? "Highest typical daily p95" : "Typical daily p95"}</dt><dd className="measure">{milliseconds(review.latencyLeader?.latency ?? null)}</dd>
               <dd className="signal-change">{service === "all" && review.latencyLeader && <span className="metric-service">{review.latencyLeader.name}</span>}
                 <Delta value={review.latencyChange} unit="ms" /> <span>{comparison}</span></dd></div>
-            <div><dt>Spend per 1,000 requests</dt><dd className="measure">{dollars(review.currentCost)}</dd>
+            <div><dt>Cost per 1,000 requests</dt><dd className="measure">{dollars(review.currentCost)}</dd>
               <dd className="signal-change"><Delta value={review.costChange} unit="usd" /> <span>{comparison}</span></dd></div>
           </dl>
         </section>
@@ -178,7 +178,8 @@ export function Dashboard({ snapshot }: { snapshot: Snapshot }) {
           {candidates.length ? (
             <div className="table-scroll" role="region" aria-label="Service comparison table" tabIndex={0}>
               <table className="data-table service-table">
-                <thead><tr><th scope="col">Service</th><th scope="col">Error rate</th><th scope="col">Change (pp)</th><th scope="col">Typical daily p95</th><th scope="col">Cost / 1K</th><th scope="col">Days</th></tr></thead>
+                <caption className="sr-only">Service comparison for {interval(review.current)}</caption>
+                <thead><tr><th scope="col">Service</th><th scope="col">Error rate</th><th scope="col">Change (pp)</th><th scope="col">Typical daily p95</th><th scope="col">Cost per 1,000 requests</th><th scope="col">Days</th></tr></thead>
                 <tbody>{candidates.map((item) => (
                   <tr key={item.name} className={item.name === finding?.name ? "flagged" : undefined}>
                     <th scope="row"><button type="button" className="service-button" onClick={() => focusService(item.name)} aria-label={"Focus " + item.name}>{item.name}</button>

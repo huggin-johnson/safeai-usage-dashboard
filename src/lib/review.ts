@@ -47,6 +47,7 @@ export function getReview(snapshot: Snapshot, range: DateRange, service: Service
   const byService = selected.map((name) => {
     const latest = currentRows.filter((row) => row.service === name);
     const prior = previousRows.filter((row) => row.service === name);
+    // Pair the same weekday so a missing observation cannot skew one window alone.
     const comparableDays = latest.filter((row) => row.requests > 0
       && prior.some((before) => before.date === shiftDate(row.date, -7) && before.requests > 0));
     const matchedPrior = prior.filter((row) => comparableDays.some((after) => after.date === shiftDate(row.date, 7)));
@@ -91,7 +92,7 @@ export function getReview(snapshot: Snapshot, range: DateRange, service: Service
     byService,
     investigation,
     currentRate,
-    rateChange: difference(currentRate, beforeRate),
+    rateChange: service === "all" ? difference(currentRate, beforeRate) : byService[0].change,
     latencyLeader,
     latencyChange: difference(latencyLeader?.latency ?? null, latencyLeader?.previousLatency ?? null),
     currentCost,

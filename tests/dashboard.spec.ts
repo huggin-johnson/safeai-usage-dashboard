@@ -12,8 +12,11 @@ test("opens on Search and supports keyboard filtering, coverage and date recover
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Investigate search" })).toBeVisible();
   await expect(page.getByText("+1.85 pp").first()).toBeVisible();
+  const skip = page.getByRole("link", { name: "Skip to dashboard" });
+  await expect(skip).toHaveCSS("clip-path", "inset(50%)");
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Skip to dashboard" })).toBeFocused();
+  await expect(skip).toBeFocused();
+  await expect(skip).toHaveCSS("clip-path", "none");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
 
@@ -29,7 +32,7 @@ test("opens on Search and supports keyboard filtering, coverage and date recover
   await page.getByLabel("From", { exact: true }).fill("2026-10-29");
   await page.getByLabel("To", { exact: true }).fill("2026-10-20");
   await page.getByRole("button", { name: "Apply" }).press("Enter");
-  await expect(page.getByRole("region", { name: "Dashboard filters" }).getByRole("alert")).toContainText("Choose an ordered range");
+  await expect(page.getByRole("region", { name: "Dashboard filters" }).getByRole("alert")).toContainText("The start must be on or before the end.");
   await page.getByLabel("To", { exact: true }).fill("2026-10-30");
   await page.getByRole("button", { name: "Apply" }).press("Enter");
   await expect(page.getByText("Select at least 14 days")).toBeVisible();
@@ -53,11 +56,40 @@ test("fits a narrow viewport, respects reduced motion and passes automated acces
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toEqual(360);
   await expect(page.locator(".plot-series")).toHaveCSS("animation-name", "none");
 
-  for (const width of [360, 1440]) {
+  for (const width of [320, 360, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     expect(result.violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
   }
+
+  await page.setViewportSize({ width: 320, height: 900 });
+  const start = page.getByLabel("From", { exact: true });
+  const apply = page.getByRole("button", { name: "Apply", exact: true });
+  await start.fill("2026-10-26");
+  await apply.click();
+  const spacing = await page.addStyleTag({ content: [
+    "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }",
+    "p { margin-block-end: 2em !important; }",
+  ].join(" ") });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await spacing.evaluate((style) => { style.parentNode?.removeChild(style); });
+
+  await page.getByRole("button", { name: "Reset dates" }).click();
+  const largerText = await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await largerText.evaluate((style) => { style.parentNode?.removeChild(style); });
+
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await start.fill("2026-10-30");
+  await apply.click();
+  const date = await page.locator(".chart-dates time").boundingBox();
+  const point = await page.locator(".plot-point").boundingBox();
+  if (!date || !point) throw new Error("Expected a plotted observation and its date label.");
+  expect(date.x + date.width / 2).toBeCloseTo(point.x + point.width / 2, 0);
+
+  await page.emulateMedia({ forcedColors: "active", colorScheme: "dark" });
+  const canvasText = await page.evaluate(() => getComputedStyle(document.body).color);
+  await expect(page.locator(".plot-line")).toHaveCSS("stroke", canvasText);
 });
 
 test("serves normalized usage and rejects malformed filters", async ({ request }) => {
@@ -73,7 +105,7 @@ test("serves normalized usage and rejects malformed filters", async ({ request }
   expect(result.rows).toHaveLength(7);
   expect(result.rows.every((row: { service: string }) => row.service === "search")).toBe(true);
 
-  for (const query of ["service=unknown", "from=2026-02-30", "from=2026-10-30&to=2026-10-01"]) {
+  for (const query of ["service=unknown", "service=search&service=unknown", "from=2026-02-30", "from=2026-10-30&to=2026-10-01"]) {
     const invalid = await request.get("/api/usage?" + query);
     expect(invalid.status()).toBe(400);
     expect((await invalid.json()).error).toBeTruthy();
