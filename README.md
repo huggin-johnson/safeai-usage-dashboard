@@ -2,6 +2,8 @@
 
 An operations lead has ten minutes to decide which service to investigate. The default view flags **Search**. Its request error rate rose from **0.84% to 2.70%** between Oct 17–23 and Oct 24–30, 2026. Focus the service to see the daily trend and the values behind it.
 
+[Live demo](https://safeai-usage-dashboard-alpha.vercel.app/)
+
 ## Run locally
 
 With Node.js 24 and pnpm 12.26.0 available, clone the repository and run this from its root.
