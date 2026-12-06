@@ -2,6 +2,12 @@
 @import "tailwindcss" source(none);
 @source "../components";
 
+@theme inline {
+  --color-workspace: var(--bg);
+  --color-ink: var(--ink);
+  --font-sans: "Figtree Variable", "Segoe UI", sans-serif;
+}
+
 :root {
   color-scheme: light;
   --bg: #edf2f7;
@@ -22,10 +28,7 @@
 * { box-sizing: border-box; }
 
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font: 500 1rem/1.5 "Figtree Variable", "Segoe UI", sans-serif;
+  @apply m-0 bg-workspace font-sans text-base font-medium text-ink;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -36,10 +39,6 @@ a { color: inherit; text-underline-offset: .22em; }
 ::selection { background: #ccdcff; color: var(--navy); }
 :focus-visible { outline: 3px solid #2655d0; outline-offset: 3px; }
 #main { scroll-margin-block-start: 1rem; }
-.sr-only {
-  position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
-  clip-path: inset(50%); white-space: nowrap;
-}
 
 .frame { max-width: 1240px; width: calc(100% - 6rem); margin-inline: auto; }
 .dashboard { padding-block: 2.1rem 3rem; }
